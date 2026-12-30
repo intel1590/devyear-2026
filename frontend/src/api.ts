@@ -1,0 +1,4 @@
+import axios from 'axios';
+export const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api' });
+api.interceptors.request.use((config) => { const token = localStorage.getItem('devyear_api_token'); if (token) config.headers.Authorization = `Bearer ${token}`; return config; });
+export type Dashboard = { year:number; total_commits:number; active_days:number; repositories:number; repository_stars:number; months:{month:string;commits:number}[]; languages:{language:string;repositories:number}[]; top_repositories:{name:string;language:string|null;stars:number;url:string}[]; milestones:{id:number;title:string;description:string|null;category:string;occurred_on:string;url:string|null}[]; learning_records:{id:number;title:string;description:string|null;technology:string|null;learned_on:string;resource_url:string|null}[] };
