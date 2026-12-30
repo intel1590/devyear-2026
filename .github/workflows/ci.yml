@@ -16,16 +16,25 @@ jobs:
         working-directory: backend
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           tools: composer
+          coverage: none
 
-      - run: composer install --no-interaction --prefer-dist
+      - name: Check Composer configuration
+        run: composer validate
 
-      - run: find app routes database config -type f -name "*.php" -exec php -l {} \;
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check PHP syntax
+        run: |
+          find . -path ./vendor -prune -o -type f -name "*.php" -exec php -l {} \;
 
   frontend:
     name: React Build
@@ -36,14 +45,16 @@ jobs:
         working-directory: frontend
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm install
 
-      - run: npm run build
+      - name: Build React application
+        run: npm run build
